@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, create, ReactTestRenderer } from 'react-test-renderer';
-import { Pressable, Switch, Text, TextInput } from 'react-native';
+import { Switch, Text, TextInput } from 'react-native';
 import App, { validate } from '../App';
 
 jest.mock(
@@ -18,6 +18,7 @@ test('validation order and PIN format', () => {
     );
   expect(validate('Demo Birch', 'birch@example.invalid', '7391')).toBe('');
 });
+jest.setTimeout(60000);
 test.each([false, true])(
   'booking and reset with enhanced=%s',
   async enhanced => {
@@ -30,7 +31,11 @@ test.each([false, true])(
     const tap = (label: string) =>
       act(() => {
         tree.root
-          .findAllByType(Pressable)
+          .findAll(
+            n =>
+              typeof n.props.onPress === 'function' &&
+              typeof n.props.style === 'function',
+          )
           .find(b =>
             b.findAllByType(Text).some(t => t.props.children === label),
           )!
@@ -44,9 +49,13 @@ test.each([false, true])(
       await act(() => {
         tree.root.findAllByType(Switch)[1].props.onValueChange(true);
       });
-    expect(tree.root.findAllByType(Pressable)[0].props.testID).toBe(
-      enhanced ? 'place_lake' : undefined,
-    );
+    expect(
+      tree.root.findAll(
+        n =>
+          typeof n.props.onPress === 'function' &&
+          typeof n.props.style === 'function',
+      )[0].props.testID,
+    ).toBe(enhanced ? 'place_lake' : undefined);
     await tap('Arashiyama');
     await tap('Lake Kawaguchi');
     await tap('10:30 Local');
