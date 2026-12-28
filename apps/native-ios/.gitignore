@@ -1,0 +1,14 @@
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/
+*.ipa
+*.mobileprovision
+*.p12
+
+node_modules/
+.env
+.env.*
+webdriverio/*.png
