@@ -29,8 +29,12 @@ async function call(name, args) {
 async function find(label, prefix = false) {
   const fields = ios ? ['@label','@name'] : ['@text','@content-desc'];
   const condition = fields.map(key => prefix ? 'starts-with('+key+',"'+label+'")' : key+'="'+label+'"').join(' or ');
-  const type = label === 'Enhanced accessibility' && !ios ? 'android.widget.Switch' : '*';
-  const selector = '//' + type + '[' + condition + ']';
+  // React Native renders a separate static caption with the switch's label.
+  // Flutter can expose the entire settings row as a single accessible node.
+  const toggle = label === 'Enhanced accessibility';
+  const type = toggle && !ios ? 'android.widget.Switch' : '*';
+  const interactive = toggle && ios ? ' and not(self::XCUIElementTypeStaticText)' : '';
+  const selector = '//' + type + '[(' + condition + ')' + interactive + ']';
   for (let i=0; i<8; ++i) {
     const body = await call('appium_find_elements', {strategy:'xpath', selector});
     const id = JSON.parse(body).elements[0]?.elementId;
